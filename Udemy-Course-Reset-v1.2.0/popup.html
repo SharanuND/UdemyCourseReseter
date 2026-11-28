@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Udemy Course Reset</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <main class="container">
+
+        <header class="header">
+            <div class="logo">U</div>
+            <div>
+                <h1>Udemy Course Reset</h1>
+                <p>Start your course fresh.</p>
+            </div>
+        </header>
+
+        <section class="status-card">
+            <div class="status-dot" id="statusDot"></div>
+            <div>
+                <h2 id="statusTitle">Checking Udemy...</h2>
+                <p id="statusDescription">Please wait.</p>
+            </div>
+        </section>
+
+        <section class="course-card">
+            <span class="section-label">CURRENT COURSE</span>
+            <h3 id="courseTitle">No course detected</h3>
+            <p id="courseDescription">
+                Open a Udemy course player to continue.
+            </p>
+        </section>
+
+        <button id="resetButton" disabled>
+            <span class="reset-icon">↻</span>
+            Reset Full Course Progress
+        </button>
+
+        <p class="warning">
+            Completed lecture progress will be removed where Udemy allows it.
+        </p>
+
+        <footer>
+            Udemy Course Reset · Version 1.2.0
+        </footer>
+
+    </main>
+
+    <script src="popup.js"></script>
+</body>
+</html>
