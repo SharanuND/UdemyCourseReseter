@@ -1,0 +1,149 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 350px;
+    min-height: 300px;
+    background: #111827;
+    color: #f9fafb;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    padding: 22px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.logo {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #a435f0;
+    border-radius: 10px;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.header h1 {
+    font-size: 17px;
+    margin-bottom: 4px;
+}
+
+.header p {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.status-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #1f2937;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    background: #f0ad4e;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-card h2 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.status-card p {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.course-card {
+    background: #1f2937;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.section-label {
+    color: #9ca3af;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.course-card h3 {
+    font-size: 14px;
+    margin: 10px 0 6px;
+    line-height: 1.4;
+}
+
+.course-card p {
+    color: #9ca3af;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#resetButton {
+    width: 100%;
+    padding: 15px 10px;
+    background: #a435f0;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#resetButton:hover:not(:disabled) {
+    background: #8710d8;
+}
+
+#resetButton:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+#resetButton:disabled:hover {
+    background: #4b5563;
+}
+
+.reset-icon {
+    font-size: 17px;
+    margin-right: 5px;
+}
+
+.warning {
+    margin-top: 14px;
+    color: #fbbf24;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+footer {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid #374151;
+    color: #6b7280;
+    font-size: 10px;
+    text-align: center;
+}

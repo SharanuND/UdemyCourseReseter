@@ -1,0 +1,30 @@
+
+{
+  "manifest_version": 3,
+  "name": "Udemy Course Reset",
+  "version": "1.1.0",
+  "description": "Reset completed lectures in your Udemy course.",
+  "permissions": [
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://www.udemy.com/*",
+    "https://*.udemy.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Udemy Course Reset"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.udemy.com/*",
+        "https://*.udemy.com/*"
+      ],
+      "js": [
+        "scripts/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
