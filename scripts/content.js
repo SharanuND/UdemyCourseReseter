@@ -1,84 +1,142 @@
 
-console.log("Udemy Course Reset loaded.");
+console.log("Udemy Course Reset v1.2.0 loaded.");
 
-const delay = (ms) =>
+const delay = ms =>
     new Promise(resolve => setTimeout(resolve, ms));
 
 function isCoursePage() {
     return window.location.pathname.startsWith("/course/");
 }
 
-function getCurriculumRoot() {
-    const candidates = [
-        '[data-purpose="course-content"]',
-        '[data-purpose="curriculum-panel"]',
-        'main'
+/*
+ * Find the course curriculum sidebar only.
+ * Do not fall back to document or main page:
+ * that could affect tabs and video controls.
+ */
+function getCourseSidebar() {
+    const selectors = [
+        'section[data-purpose="sidebar"]',
+        '[data-purpose="sidebar"]',
+        'aside[data-purpose*="course-content"]',
+        'section[data-purpose*="course-content"]'
     ];
 
-    for (const selector of candidates) {
-        const element = document.querySelector(selector);
+    for (const selector of selectors) {
+        const sidebar = document.querySelector(selector);
 
         if (
-            element &&
-            element.querySelector('input[type="checkbox"]')
+            sidebar &&
+            sidebar.querySelector('input[data-purpose*="progress"]')
         ) {
-            return element;
+            return sidebar;
         }
     }
 
-    return document;
+    return null;
 }
 
-function getSectionButtons(root) {
+/*
+ * Only find accordion buttons inside the sidebar.
+ * Never click arbitrary aria-expanded buttons elsewhere.
+ */
+function getSidebarAccordionButtons(sidebar) {
     return Array.from(
-        root.querySelectorAll('button[aria-expanded]')
+        sidebar.querySelectorAll(
+            'button.ud-accordion-panel-toggler, button[aria-expanded]'
+        )
     );
 }
 
-async function expandSections(root) {
-    const buttons = getSectionButtons(root);
-    const expandedByUs = [];
+async function expandSidebarSections(sidebar) {
+    const buttons = getSidebarAccordionButtons(sidebar);
+    const originallyCollapsed = [];
 
     for (const button of buttons) {
         if (
-            button.isConnected &&
-            button.getAttribute("aria-expanded") === "false"
+            !button.isConnected ||
+            button.disabled ||
+            button.getAttribute("aria-expanded") !== "false"
         ) {
-            button.click();
-            expandedByUs.push(button);
-            await delay(250);
+            continue;
         }
+
+        button.click();
+        originallyCollapsed.push(button);
+
+        await delay(180);
     }
 
     await delay(500);
 
-    return expandedByUs;
+    return originallyCollapsed;
 }
 
-async function collapseSections(buttons) {
+async function restoreSidebarSections(buttons) {
     for (const button of buttons) {
         if (
             button.isConnected &&
             button.getAttribute("aria-expanded") === "true"
         ) {
             button.click();
-            await delay(150);
+            await delay(120);
         }
     }
 }
 
-function getCheckedLectureCheckboxes(root) {
+/*
+ * Only Udemy progress checkboxes in the curriculum sidebar.
+ * Do not use every checkbox on the page.
+ */
+function getCompletedProgressControls(sidebar) {
     return Array.from(
-        root.querySelectorAll(
-            'li input[type="checkbox"]:checked, input[type="checkbox"]:checked'
+        sidebar.querySelectorAll(
+            'input[data-purpose*="progress"]:checked'
         )
-    ).filter(checkbox => {
+    ).filter(input => {
         return (
-            checkbox.isConnected &&
-            !checkbox.disabled &&
-            checkbox.getAttribute("aria-disabled") !== "true"
+            input.isConnected &&
+            !input.disabled &&
+            input.getAttribute("aria-disabled") !== "true"
         );
     });
+}
+
+async function resetSidebarProgress(sidebar) {
+    let clickedCount = 0;
+    let safetyLimit = 500;
+
+    while (safetyLimit > 0) {
+        const completed = getCompletedProgressControls(sidebar);
+
+        if (completed.length === 0) {
+            break;
+        }
+
+        const control = completed[0];
+
+        if (
+            !control.isConnected ||
+            !control.checked ||
+            control.disabled
+        ) {
+            safetyLimit--;
+            await delay(150);
+            continue;
+        }
+
+        /*
+         * Use the actual progress control.
+         * No video or page-layout manipulation.
+         */
+        control.click();
+
+        clickedCount++;
+
+        await delay(300);
+        safetyLimit--;
+    }
+
+    return clickedCount;
 }
 
 async function resetCourse() {
@@ -89,50 +147,42 @@ async function resetCourse() {
         };
     }
 
-    const root = getCurriculumRoot();
+    const sidebar = getCourseSidebar();
 
-    const expandedSections = await expandSections(root);
-
-    const checkboxes = getCheckedLectureCheckboxes(root);
-
-    if (checkboxes.length === 0) {
-        await collapseSections(expandedSections);
-
+    if (!sidebar) {
         return {
             success: false,
             message:
-                "No completed lecture checkboxes were found. " +
-                "Make sure Course Content is open and the lectures are visible. " +
-                "This course may use a different Udemy interface."
+                "Course Content sidebar or its progress controls were not found. Open the Course Content panel and try again."
         };
     }
 
-    let attempted = 0;
+    const originallyCollapsed =
+        await expandSidebarSections(sidebar);
 
-    for (const checkbox of checkboxes) {
-        if (!checkbox.isConnected || !checkbox.checked) {
-            continue;
-        }
+    let totalClicked = 0;
 
-        checkbox.click();
-        attempted++;
+    try {
+        totalClicked = await resetSidebarProgress(sidebar);
 
-        await delay(250);
+        // Allow Udemy to process progress changes.
+        await delay(1200);
+
+        const remaining =
+            getCompletedProgressControls(sidebar).length;
+
+        return {
+            success: remaining === 0,
+            reset: totalClicked,
+            remaining,
+            message: remaining === 0
+                ? `${totalClicked} completed lecture control(s) were clicked. No enabled completed progress controls remain visible.`
+                : `${totalClicked} lecture control(s) were clicked, but ${remaining} enabled completed progress control(s) remain. Some items may be restricted by Udemy.`
+        };
+
+    } finally {
+        await restoreSidebarSections(originallyCollapsed);
     }
-
-    await delay(1000);
-
-    const remaining = getCheckedLectureCheckboxes(root).length;
-
-    await collapseSections(expandedSections);
-
-    return {
-        success: attempted > 0,
-        message:
-            `${attempted} completed lecture checkbox(es) were clicked. ` +
-            `${remaining} checked checkbox(es) remain visible. ` +
-            "Please verify the course progress on Udemy."
-    };
 }
 
 chrome.runtime.onMessage.addListener(
@@ -140,7 +190,6 @@ chrome.runtime.onMessage.addListener(
 
         if (request.action === "CHECK_COURSE") {
             const isCourse = isCoursePage();
-
             const heading = document.querySelector("h1");
 
             sendResponse({

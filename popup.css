@@ -72,6 +72,7 @@ body {
 .status-card p {
     font-size: 11px;
     color: #9ca3af;
+    line-height: 1.4;
 }
 
 .course-card {
@@ -120,10 +121,6 @@ body {
     background: #4b5563;
     color: #9ca3af;
     cursor: not-allowed;
-}
-
-#resetButton:disabled:hover {
-    background: #4b5563;
 }
 
 .reset-icon {

@@ -9,6 +9,7 @@ const courseDescription = document.getElementById("courseDescription");
 const resetButton = document.getElementById("resetButton");
 
 let currentTabId = null;
+let isResetting = false;
 
 function setStatus(title, description, color) {
     statusTitle.textContent = title;
@@ -25,7 +26,7 @@ async function initialize() {
 
         const tab = tabs[0];
 
-        if (!tab || !tab.id || !tab.url) {
+        if (!tab?.id || !tab.url) {
             throw new Error("No active browser tab found.");
         }
 
@@ -45,7 +46,7 @@ async function initialize() {
             { action: "CHECK_COURSE" }
         );
 
-        if (!response || !response.isCourse) {
+        if (!response?.isCourse) {
             throw new Error("Please open a Udemy course player.");
         }
 
@@ -77,15 +78,17 @@ async function initialize() {
 }
 
 resetButton.addEventListener("click", async () => {
-    const confirmed = confirm(
-        "Are you sure you want to reset this entire course?\n\n" +
-        "Completed lectures will be marked incomplete."
-    );
+    if (!currentTabId || isResetting) return;
 
-    if (!confirmed) return;
-
+    isResetting = true;
     resetButton.disabled = true;
-    resetButton.textContent = "Resetting course...";
+    resetButton.textContent = "Resetting...";
+
+    setStatus(
+        "Reset in progress",
+        "Updating course lecture progress.",
+        "#f0ad4e"
+    );
 
     try {
         const response = await chrome.tabs.sendMessage(
@@ -93,19 +96,19 @@ resetButton.addEventListener("click", async () => {
             { action: "RESET_COURSE" }
         );
 
-        if (!response || !response.success) {
+        if (!response?.success) {
             throw new Error(
-                response?.message || "Unable to reset course progress."
+                response?.message || "Reset could not be completed."
             );
         }
 
         setStatus(
-            "Reset operation finished",
+            response.remaining === 0
+                ? "Reset completed"
+                : "Reset partially completed",
             response.message,
-            "#39d98a"
+            response.remaining === 0 ? "#39d98a" : "#f0ad4e"
         );
-
-        alert(response.message);
 
     } catch (error) {
         setStatus(
@@ -114,9 +117,8 @@ resetButton.addEventListener("click", async () => {
             "#f87171"
         );
 
-        alert(error.message);
-
     } finally {
+        isResetting = false;
         resetButton.disabled = false;
         resetButton.innerHTML =
             '<span class="reset-icon">↻</span> Reset Full Course Progress';
